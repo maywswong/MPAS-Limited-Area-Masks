@@ -12,9 +12,12 @@ from limited_area.region_spec import RegionSpec
 
 class LimitedArea():
     """ Facilitate creating a regional MPAS mesh from a global MPAS mesh  """
-    num_boundary_layers = 8
-    INSIDE = 1
-    UNMARKED = 0
+    #-----> MW: setting number of boudnary layers to zero for mask creation 
+    #num_boundary_layers = 8
+    num_boundary_layers = 0 
+    INSIDE = 2
+    UNMARKED = 0 # MW: set to -999 and use 0 for outside of region, but not unmarked 
+    NOTMASKED = 1 
 
     def __init__(self,
                  mesh_file,
@@ -94,7 +97,9 @@ class LimitedArea():
         # so, create a unmarked, filled bdyMaskCell and pass it to
         # mark_boundary for each boundary.
         print('Marking ', end=''); sys.stdout.flush()
-        bdyMaskCell = np.full(self.mesh.nCells, self.UNMARKED)
+        #-----> MW: what if I don't use unmarked, so the entire global domain should be kept?
+        #bdyMaskCell = np.full(self.mesh.nCells, self.UNMARKED)
+        bdyMaskCell = np.full(self.mesh.nCells, self.NOTMASKED) 
         i = 1
         for boundary in boundaries:
             print("boundary ", i, "... ", end=''); sys.stdout.flush(); i += 1
@@ -147,7 +152,9 @@ class LimitedArea():
         # Subset the grid into a new region:
         print('Subsetting mesh fields into the specified region mesh...')
         regionFname = self.create_regional_fname(name, self.mesh)
-        regionalMesh = self.mesh.subset_fields(regionFname,
+        #MW regionalMesh = self.mesh.subset_fields(regionFname,
+        #----> MW: using a new function based on subset_fields
+        regionalMesh = self.mesh.create_mask(regionFname,
                                           bdyMaskCell,
                                           bdyMaskEdge,
                                           bdyMaskVertex,
@@ -162,14 +169,15 @@ class LimitedArea():
 
         print("Created a regional mesh: ", regionFname)
 
-        print('Creating graph partition file...', end=' '); sys.stdout.flush()
-        graphFname = regionalMesh.create_graph_file(self.create_partiton_fname(name, self.mesh,))
-        print(graphFname)
+        #-----> MW: not needed for generating a mask only
+        #print('Creating graph partition file...', end=' '); sys.stdout.flush()
+        #graphFname = regionalMesh.create_graph_file(self.create_partiton_fname(name, self.mesh,))
+        #print(graphFname)
 
         self.mesh.mesh.close()
         regionalMesh.mesh.close()
 
-        return regionFname, graphFname
+        return regionFname
 
     def create_partiton_fname(self, name, mesh, **kwargs):
         """ Generate the filename for the regional graph.info file"""
@@ -261,7 +269,9 @@ class LimitedArea():
             iCell = stack.pop()
             for i in range(mesh.nEdgesOnCell[iCell]):
                 j = mesh.cellsOnCell[iCell, i] - 1
-                if bdyMaskCell[j] == self.UNMARKED:
+                # MW: for mask creation purposes, the global domain will be marked
+                #if bdyMaskCell[j] == self.UNMARKED:
+                if bdyMaskCell[j] != self.INSIDE:  # check logic?
                     bdyMaskCell[j] = self.INSIDE
                     stack.append(j)
 

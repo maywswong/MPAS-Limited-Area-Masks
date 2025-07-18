@@ -351,6 +351,181 @@ class MeshHandler:
 
         return region
 
+    #-----> MW: based on def subset_field
+    def create_mask(self, 
+                      regionalFname, 
+                      bdyMaskCell,
+                      bdyMaskEdge,
+                      bdyMaskVertex,
+                      inside,
+                      unmarked,
+                      format='NETCDF3_64BIT_OFFSET',
+                      *args, 
+                      **kwargs):
+        """ Subset the current mesh and return a new regional mesh with
+        subsetted fields 
+        
+        regionalFname -- Desired filename for the regional subset
+        bdyMaskCell   -- Global mesh mask denoting regional cells
+        bdyMaskEdge   -- Global mesh mask denoting regional edges
+        bdyMaskVertex -- Global mesh mask denoting regional vertices
+        inside        -- The integer value that was used to mark the 
+                         cells, edges, vertices as being 'inside' the 
+                         regional within the bdyMasks
+        unmarked      -- The integer value that was used to mark cells,
+                         edges, vertices as being 'outside' of the regional
+                         mesh.
+        """
+
+        # Don't pass on DEBUG to the regional mess - tone down output
+        kwargs.pop('DEBUG')
+
+        indexingFields = {}
+        indexingFields['indexToCellID'] = bdyMaskCell
+        indexingFields['indexToEdgeID'] = bdyMaskEdge
+        indexingFields['indexToVertexID'] = bdyMaskVertex
+        indexingFields['cellsOnEdge'] = bdyMaskCell
+        indexingFields['edgesOnCell'] = bdyMaskEdge
+        indexingFields['edgesOnEdge'] = bdyMaskEdge
+        indexingFields['cellsOnCell'] = bdyMaskCell
+        indexingFields['verticesOnCell'] = bdyMaskVertex
+        indexingFields['verticesOnEdge'] = bdyMaskVertex
+        indexingFields['edgesOnVertex'] = bdyMaskEdge
+        indexingFields['cellsOnVertex'] = bdyMaskCell
+
+        glbBdyCellIDs = self.indexToCellIDs[np.where(bdyMaskCell != unmarked)] - 1
+        glbBdyEdgeIDs = self.indexToEdgeIDs[np.where(bdyMaskEdge != unmarked)] - 1
+        glbBdyVertexIDs = self.indexToVertexIDs[np.where(bdyMaskVertex != unmarked)] - 1
+
+
+        if self._DEBUG_ > 0:
+            print("DEBUG: nCells of new region: ", len(glbBdyCellIDs))
+            print("DEBUG: nEdges of new region: ", len(glbBdyEdgeIDs))
+            print("DEBUG: nVertex of new region: ", len(glbBdyVertexIDs))
+
+        # Check to see the user didn't mess specifying the region. If 
+        # len(bdyIndexToCellIDs) == nCells, then the specification was probably not
+        # specified correctly
+        #force = False 
+        force = True  #-----> MW: force to keep a global domain 
+        if len(glbBdyCellIDs) == self.nCells and not force:
+            print("ERROR: The number of Cells in the specified region ",
+                  "(", len(glbBdyCellIDs), ")")
+            print("ERROR: appears to be equal number of cells in the global mesh",
+                  "(", self.nCells, ")")
+            print("ERROR: which means there was perhaps a problem in specifying the")
+            print("ERROR: region. Please insure your region specification is correct")
+            sys.exit(-1)
+
+        # Create a new grid
+        region = MeshHandler(regionalFname, 'w', format=format, *args, **kwargs)
+
+
+        # Dimensions - Create dimensions
+        for dim in self.mesh.dimensions:
+            if dim == 'nCells':
+                region.mesh.createDimension(dim, 
+                                            len(glbBdyCellIDs))
+            elif dim == 'nEdges':
+                region.mesh.createDimension(dim, 
+                                            len(glbBdyEdgeIDs))
+            elif dim == 'nVertices':
+                region.mesh.createDimension(dim, 
+                                            len(glbBdyVertexIDs))
+            else:
+                if self.mesh.dimensions[dim].isunlimited():
+                    region.mesh.createDimension(dim,
+                                                None)
+                else:
+                    region.mesh.createDimension(dim,
+                                                self.mesh.dimensions[dim].size)
+
+        # Make boundary Mask's between 0 and the number of specified relaxation
+        # layers
+        region.mesh.createVariable('fddaMaskCell', 'i4', ('nCells',))
+        region.mesh.createVariable('fddaMaskEdge', 'i4', ('nEdges',))
+        region.mesh.createVariable('fddaMaskVertex', 'i4', ('nVertices')) 
+
+        #-----> MW: "0" should actually be unmarked
+        #region.mesh.variables['bdyMaskCell'][:] = bdyMaskCell[bdyMaskCell != 0] - 1 
+        #region.mesh.variables['bdyMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != 0] - 1
+        #region.mesh.variables['bdyMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != 0] - 1
+        region.mesh.variables['fddaMaskCell'][:] = bdyMaskCell[bdyMaskCell != unmarked] - 1
+        region.mesh.variables['fddaMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != unmarked] - 1
+        region.mesh.variables['fddaMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != unmarked] - 1
+
+        scan(bdyMaskCell)
+        scan(bdyMaskEdge)
+        scan(bdyMaskVertex)
+
+        # Variables - Create Variables
+        for var in self.mesh.variables:
+            # If we're subsetting a static file, don't copy variables for bdyMaskCell,
+            # bdyMaskEdge or bdyMaskVertex if they exist in the static file as they have
+            # been created by this program
+            if var != 'fddaMaskCell' and var != 'fddaMaskEdge' and var != 'fddaMaskVertex':
+                region.mesh.createVariable(var, self.mesh.variables[var].dtype,
+                                                self.mesh.variables[var].dimensions)
+                try:
+                    region.mesh.variables[var].units = self.mesh.variables[var].units
+                    region.mesh.variables[var].long_name = self.mesh.variables[var].long_name
+                except:
+                    pass
+
+        # Subset global variables into the regional mesh and write them
+        # to the regional mesh - re-indexing if necessary
+        for var in self.mesh.variables:
+            # If subsetting a static file, don't copy any bdyMask variables, as we
+            # created them above
+
+            if var == 'fddaMaskCell' or var == 'fddaMaskEdge' or var == 'fddaMaskVertex':
+                continue
+
+            print("Copying variable ", var, "...", end=' ', sep=''); sys.stdout.flush()
+            if var in self.variables:
+                arrTemp = self.variables[var] # Use the pre-loaded variable if possible
+            else:
+                arrTemp = self.mesh.variables[var][:] # Else, read it from disk
+
+            if 'nCells' in self.mesh.variables[var].dimensions:
+                if var in indexingFields:
+                    region.mesh.variables[var][:] = reindex_field(arrTemp[glbBdyCellIDs], 
+                                                                  indexingFields[var])
+                    print('Done!')
+                else:
+                    print('')
+                    if 'Time' in region.mesh.variables[var].dimensions:
+                        region.mesh.variables[var][:] = arrTemp[:, glbBdyCellIDs]
+                    else:
+                        region.mesh.variables[var][:] = arrTemp[glbBdyCellIDs]
+            elif 'nEdges' in self.mesh.variables[var].dimensions:
+                if var in indexingFields:
+                    region.mesh.variables[var][:] = reindex_field(arrTemp[glbBdyEdgeIDs], 
+                                                                  indexingFields[var])
+                    print('Done!')
+                else:
+                    print('')
+                    if 'Time' in region.mesh.variables[var].dimensions:
+                        region.mesh.variables[var][:] = arrTemp[:, glbBdyEdgeIDs]
+                    else:
+                        region.mesh.variables[var][:] = arrTemp[glbBdyEdgeIDs]
+            elif 'nVertices' in self.mesh.variables[var].dimensions:
+                if var in indexingFields:
+                    region.mesh.variables[var][:] = reindex_field(arrTemp[glbBdyVertexIDs], 
+                                                                  indexingFields[var])
+                    print('Done!')
+                else:
+                    print('')
+                    if 'Time' in region.mesh.variables[var].dimensions:
+                        region.mesh.variables[var][:] = arrTemp[:, glbBdyVertexIDs]
+                    else:
+                        region.mesh.variables[var][:] = arrTemp[glbBdyVertexIDs]
+            else:
+                print('')
+                region.mesh.variables[var][:] = arrTemp
+
+
+        return region
     def copy_global_attributes(self, region):
         """ Copy the global attributes into the regional mesh, but not 'np' """
         region.mesh.on_a_sphere = self.mesh.on_a_sphere
