@@ -6,7 +6,8 @@ This tool `create_mask` creates regional masked subsets on global MPAS grid file
 static files. Masked regions, like in MPAS Limited-Area, can be specified in a number of ways.
 
 # Running
-Run the `create_mask` command-line script:
+
+## Run the `create_mask` command-line script:
 ```Bash
 $ # Running the script with no arguments will produce a usage output
 Usage: create_mask [-h] [-v VERBOSE] [-p] points grid
@@ -14,6 +15,16 @@ Usage: create_mask [-h] [-v VERBOSE] [-p] points grid
 Where `points` is a points specification file, and `grid` is a global
 MPAS NetCDF grid file. You'll find an example points file called sample_points.txt in this repository.
 For more examples on specified shapes of the regional masks, see description below.
+
+## Output
+Running the python tool will generate a filename [Name].mask.nc (where `Name` is defined in the points.txt file). The netCDF mask file will contain the following output variables:
+
+```Bash
+variables:
+	int nudgeMaskCell(nCells) ;
+	int nudgeMaskEdge(nEdges) ;
+	int nudgeMaskVertex(nVertices) ;``
+```
 
 # Setting up the masked region
 ## Configuring points.txt<a name="Points">
