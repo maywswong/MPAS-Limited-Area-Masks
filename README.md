@@ -23,7 +23,7 @@ Running the python tool will generate a file called [Name].mask.nc (where `Name`
 variables:
 	int nudgeMaskCell(nCells) ;
 	int nudgeMaskEdge(nEdges) ;
-	int nudgeMaskVertex(nVertices) ;``
+	int nudgeMaskVertex(nVertices) ;
 ```
 
 # Setting up the masked region
