@@ -3,7 +3,7 @@ MPAS Limited-Area-Masking is a python tool that is based on the MPAS-Limited-Are
 (for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
 Masked regions, like MPAS Limited-Area, can be specified in a number of different ways.
 
-# Running<a name="Running"/>
+## Running<a name="Running">
 `create_mask` can create regional masked subsets on global MPAS grid files or MPAS
 static files.
 
@@ -17,7 +17,7 @@ MPAS NetCDF grid file. You'll find example points file called sample_points.txt.
 For more examples on specified shapes of the regional masks, see MPAS-Limited-Area tool.
 
 
-# Points (pts) Syntax (from MPAS-Limited-Area) <a name="Points">
+## Points (pts) Syntax (from MPAS-Limited-Area) <a name="Points">
 
 A number of pts syntax files from MPAS-Limited-Area are available in `docs/points-examples`.
 
