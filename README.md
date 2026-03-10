@@ -30,7 +30,7 @@ number of keywords will be required by each method.
 Each pts file will need to specify the following keywords followed by an
 appropriate value:
 
- 1. `Name:` - The desired name of your region. The specified keyword will be used as the name of the mask file.
+ 1. `Name:` - The desired name of your region. The specified keyword will be used as the name of the mask file, [name].mask.nc.
  2. `Type:` - The method for generating the region [custom/circle/ellipse]
  3. `Point: `- A latitude, longitude coordinate separated by a comma of a point
                that is inside the desired region. **Note**: For the circle
