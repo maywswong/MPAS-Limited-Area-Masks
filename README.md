@@ -1,5 +1,5 @@
-# MPAS-Limited-Area-Masking (M. Wong, March 10, 2026)
-MPAS Limited-Area-Masking is a python tool that is based on the MPAS-Limited-Area tool 
+# MPAS-Limited-Area-Masks (M. Wong, March 10, 2026)
+MPAS Limited-Area-Masks is a python tool that is based on the MPAS-Limited-Area tool 
 (for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
 
 This tool `create_mask` creates regional masked subsets on global MPAS grid files or MPAS
