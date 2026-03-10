@@ -220,16 +220,17 @@ class LimitedArea():
         If a file name is ambiguous, or the file name does not contain: static, init, or grid,
         rename the region file to be region. """
         # Static files
-        if 'static' in mesh.fname and not ('grid' in mesh.fname or 'init' in mesh.fname):
-            meshType = 'static'
+        #if 'static' in mesh.fname and not ('grid' in mesh.fname or 'init' in mesh.fname):
+        #    meshType = 'static'
         # Grid files
-        elif 'grid' in mesh.fname and not ('static' in mesh.fname or 'init' in mesh.fname):
-            meshType = 'grid'
+        #elif 'grid' in mesh.fname and not ('static' in mesh.fname or 'init' in mesh.fname):
+        #    meshType = 'grid'
         # Initialization Data
-        elif 'init' in mesh.fname and not ('static' in mesh.fname or 'grid' in mesh.fname):
-            meshType = 'init'
-        else:
-            meshType = 'region'
+        #elif 'init' in mesh.fname and not ('static' in mesh.fname or 'grid' in mesh.fname):
+        #    meshType = 'init'
+        #else:
+        #    meshType = 'region'
+        meshType = 'mask'
 
         return name+'.'+meshType+'.nc'
 
