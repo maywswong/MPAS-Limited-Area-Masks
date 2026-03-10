@@ -17,7 +17,7 @@ MPAS NetCDF grid file. You'll find an example points file called sample_points.t
 For more examples on specified shapes of the regional masks, see description below.
 
 ## Output
-Running the python tool will generate a file called [Name].mask.nc (where `Name` is defined in the points.txt file). The netCDF mask file will contain the following output variables:
+Running the python tool generates a file called [Name].mask.nc (where `Name` is defined in the points.txt file). The netCDF mask file contains the following output variables:
 
 ```Bash
 variables:
