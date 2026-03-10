@@ -121,6 +121,11 @@ def PointsParser(self, file, *args, **kwargs):
                 self.ulat = float(rhs)
             elif lhs == 'lLat' or lhs == 'Lower-lat' or lhs == 'lower-lat' or lhs == 'llat':
                 self.llat = float(rhs)
+            elif lhs == 'Invert_mask':
+                self.invert_mask = eval(rhs)
+            elif lhs == 'Num_boundary_points':
+                self.num_boundary_points = eval(rhs)
+
         elif line == 'keyword': # Then we have a keyword option
             pass
         elif ',' in line: # Then we have a coordinate point

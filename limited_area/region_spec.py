@@ -99,7 +99,7 @@ class RegionSpec:
                                                     self.in_point[0],
                                                     self.in_point[1])
 
-            return self.name, self.in_point, [self.points]
+            return self.num_boundary_points, self.invert_mask, self.name, self.in_point, [self.points]
         elif self.type == 'circle':
             if self._DEBUG_ > 0:
                 print("DEBUG: Using the circle method for region generation")
@@ -111,7 +111,7 @@ class RegionSpec:
             # Divide by sphere radius to get radius upon sphere
             self.radius = self.radius / EARTH_RADIUS
             self.points = self.circle(self.in_point[0], self.in_point[1], self.radius)
-            return self.name, self.in_point, [self.points.flatten()]
+            return self.num_boundary_points, self.invert_mask, self.name, self.in_point, [self.points.flatten()]
         elif self.type == 'ellipse':
             if self._DEBUG_ > 0:
                 print("DEBUG: Using the ellipse method for region generation")
@@ -124,7 +124,7 @@ class RegionSpec:
             self.points = self.ellipse(self.in_point[0], self.in_point[1],
                                        self.semimajor, self.semiminor,
                                        self.orientation)
-            return self.name, self.in_point, [self.points.flatten()]
+            return self.num_boundary_points, self.invert_mask, self.name, self.in_point, [self.points.flatten()]
         elif self.type == 'channel':
             if self._DEBUG_ > 0:
                 print("DEBUG: Using the channel method for region generation")
@@ -154,7 +154,7 @@ class RegionSpec:
             self.boundaries.append(upperBdy.flatten())
             self.boundaries.append(lowerBdy.flatten())
 
-            return self.name, self.in_point, self.boundaries
+            return self.num_boundary_points, self.invert_mask, self.name, self.in_point, self.boundaries
 
     def circle(self, center_lat, center_lon, radius):
         """ Return a list of latitude and longitude points in degrees that

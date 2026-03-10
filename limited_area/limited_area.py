@@ -12,12 +12,10 @@ from limited_area.region_spec import RegionSpec
 
 class LimitedArea():
     """ Facilitate creating a regional MPAS mesh from a global MPAS mesh  """
-    #-----> MW: setting number of boudnary layers to zero for mask creation 
-    #num_boundary_layers = 8
-    num_boundary_layers = 0 
-    INSIDE = 2
-    UNMARKED = 0 # MW: set to -999 and use 0 for outside of region, but not unmarked 
-    NOTMASKED = 1 
+    #num_boundary_layers = 9  # MW: now configured in points.txt 
+    INSIDE = 2   # MW: changed to 2 for masking code 
+    UNMARKED = 0 
+    NOTMASKED = 1  # MW: added to keep the mesh outside of the weighted area
 
     def __init__(self,
                  mesh_file,
@@ -76,7 +74,10 @@ class LimitedArea():
         """ Generate the boundary region of the given region for the given mesh(es). """
 
         # Call the regionSpec to generate `name, in_point, boundaries`
-        name, inPoint, boundaries= self.regionSpec.gen_spec(self.region_file, self.plotting, **kwargs)
+        num_boundary_points, invert_mask, name, inPoint, boundaries = self.regionSpec.gen_spec(self.region_file, self.plotting, **kwargs)
+
+        # MW: Overwrite num_boundary_layers
+        self.num_boundary_layers = num_boundary_points 
 
         if self.plotting:
             self.plot_region(inPoint, boundaries, name)
@@ -97,9 +98,9 @@ class LimitedArea():
         # so, create a unmarked, filled bdyMaskCell and pass it to
         # mark_boundary for each boundary.
         print('Marking ', end=''); sys.stdout.flush()
-        #-----> MW: what if I don't use unmarked, so the entire global domain should be kept?
+        #-----> MW: don't use unmarked, so the entire global domain is kept in the output grid file 
         #bdyMaskCell = np.full(self.mesh.nCells, self.UNMARKED)
-        bdyMaskCell = np.full(self.mesh.nCells, self.NOTMASKED) 
+        bdyMaskCell = np.full(self.mesh.nCells, self.NOTMASKED) #MW 
         i = 1
         for boundary in boundaries:
             print("boundary ", i, "... ", end=''); sys.stdout.flush(); i += 1
@@ -132,6 +133,33 @@ class LimitedArea():
             print("DEBUG: 8: ", len(bdyMaskCell[bdyMaskCell == 8]))
             print('\n')
 
+        # MW:  After labeling all the relaxation layers, renumber them to give a weight between 0 and num_boundary_layers 
+        bdyMaskCell_cp = bdyMaskCell.copy()
+
+        print("Inverting mask set to "+str(invert_mask))
+        if ( invert_mask ):
+            for layer in range(1,self.num_boundary_layers):
+                bdyMaskCell[bdyMaskCell_cp == layer] = layer - 1
+            bdyMaskCell[bdyMaskCell_cp == 1] = self.num_boundary_layers 
+        else:
+            bdyMaskCell[bdyMaskCell_cp == 2] = self.num_boundary_layers # inside cells has weight = num_boundary_layers
+            for layer in range(self.num_boundary_layers, 1, -1):
+                bdyMaskCell[bdyMaskCell_cp == layer] = self.num_boundary_layers - (layer - 2)
+
+        if self._DEBUG_ > 2:
+            print("DEBUG: bdyMaskCells count:")
+            print("DEBUG: 0: ", len(bdyMaskCell[bdyMaskCell == 0]))
+            print("DEBUG: 1: ", len(bdyMaskCell[bdyMaskCell == 1]))
+            print("DEBUG: 2: ", len(bdyMaskCell[bdyMaskCell == 2]))
+            print("DEBUG: 3: ", len(bdyMaskCell[bdyMaskCell == 3]))
+            print("DEBUG: 4: ", len(bdyMaskCell[bdyMaskCell == 4]))
+            print("DEBUG: 5: ", len(bdyMaskCell[bdyMaskCell == 5]))
+            print("DEBUG: 6: ", len(bdyMaskCell[bdyMaskCell == 6]))
+            print("DEBUG: 7: ", len(bdyMaskCell[bdyMaskCell == 7]))
+            print("DEBUG: 8: ", len(bdyMaskCell[bdyMaskCell == 8]))
+            print('\n')
+
+
         bdyMaskCell_cp = bdyMaskCell
 
         # Mark the edges
@@ -153,7 +181,7 @@ class LimitedArea():
         print('Subsetting mesh fields into the specified region mesh...')
         regionFname = self.create_regional_fname(name, self.mesh)
         #MW regionalMesh = self.mesh.subset_fields(regionFname,
-        #----> MW: using a new function based on subset_fields
+        #----> MW: using a new function called create_mask, based on subset_fields
         regionalMesh = self.mesh.create_mask(regionFname,
                                           bdyMaskCell,
                                           bdyMaskEdge,
@@ -226,10 +254,12 @@ class LimitedArea():
             iCell = stack.pop()
             for i in range(mesh.nEdgesOnCell[iCell]):
                 j = mesh.cellsOnCell[iCell, i] - 1
+
                 if layer > bdyMaskCell[j] >= self.INSIDE:
                     bdyMaskCell[j] = -bdyMaskCell[j]
                     stack.append(j)
-                elif bdyMaskCell[j] == 0:
+                #MW elif bdyMaskCell[j] == 0:
+                elif bdyMaskCell[j] == self.NOTMASKED:  # MW: changed
                     bdyMaskCell[j] = layer 
 
         bdyMaskCell[:] = abs(bdyMaskCell[:])
@@ -245,10 +275,12 @@ class LimitedArea():
         """
 
         for iCell in range(mesh.nCells):
-            if bdyMaskCell[iCell] == self.UNMARKED:
+            #mw if bdyMaskCell[iCell] == self.UNMARKED:
+            if bdyMaskCell[iCell] == self.NOTMASKED:
                 for i in range(mesh.nEdgesOnCell[iCell]):
                     v = mesh.cellsOnCell[iCell, i] - 1
-                    if bdyMaskCell[v] == 0:
+                    #MW if bdyMaskCell[v] == 0:
+                    if bdyMaskCell[v] == self.NOTMASKED:
                         bdyMaskCell[v] == nType
 
 

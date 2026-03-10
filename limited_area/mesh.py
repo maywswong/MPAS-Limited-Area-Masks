@@ -442,17 +442,18 @@ class MeshHandler:
 
         # Make boundary Mask's between 0 and the number of specified relaxation
         # layers
-        region.mesh.createVariable('fddaMaskCell', 'i4', ('nCells',))
-        region.mesh.createVariable('fddaMaskEdge', 'i4', ('nEdges',))
-        region.mesh.createVariable('fddaMaskVertex', 'i4', ('nVertices')) 
+        region.mesh.createVariable('nudgeMaskCell', 'i4', ('nCells',))
+        region.mesh.createVariable('nudgeMaskEdge', 'i4', ('nEdges',))
+        region.mesh.createVariable('nudgeMaskVertex', 'i4', ('nVertices')) 
+
 
         #-----> MW: "0" should actually be unmarked
         #region.mesh.variables['bdyMaskCell'][:] = bdyMaskCell[bdyMaskCell != 0] - 1 
         #region.mesh.variables['bdyMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != 0] - 1
         #region.mesh.variables['bdyMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != 0] - 1
-        region.mesh.variables['fddaMaskCell'][:] = bdyMaskCell[bdyMaskCell != unmarked] - 1
-        region.mesh.variables['fddaMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != unmarked] - 1
-        region.mesh.variables['fddaMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != unmarked] - 1
+        region.mesh.variables['nudgeMaskCell'][:] = bdyMaskCell[bdyMaskCell != unmarked] - 1 
+        region.mesh.variables['nudgeMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != unmarked] - 1
+        region.mesh.variables['nudgeMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != unmarked] - 1
 
         scan(bdyMaskCell)
         scan(bdyMaskEdge)
@@ -463,7 +464,7 @@ class MeshHandler:
             # If we're subsetting a static file, don't copy variables for bdyMaskCell,
             # bdyMaskEdge or bdyMaskVertex if they exist in the static file as they have
             # been created by this program
-            if var != 'fddaMaskCell' and var != 'fddaMaskEdge' and var != 'fddaMaskVertex':
+            if var != 'nudgeMaskCell' and var != 'nudgeMaskEdge' and var != 'nudgeMaskVertex':
                 region.mesh.createVariable(var, self.mesh.variables[var].dtype,
                                                 self.mesh.variables[var].dimensions)
                 try:
@@ -478,7 +479,7 @@ class MeshHandler:
             # If subsetting a static file, don't copy any bdyMask variables, as we
             # created them above
 
-            if var == 'fddaMaskCell' or var == 'fddaMaskEdge' or var == 'fddaMaskVertex':
+            if var == 'nudgeMaskCell' or var == 'nudgeMaskEdge' or var == 'nudgeMaskVertex':
                 continue
 
             print("Copying variable ", var, "...", end=' ', sep=''); sys.stdout.flush()
