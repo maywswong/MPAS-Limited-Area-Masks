@@ -16,7 +16,7 @@ MPAS NetCDF grid file. You'll find example points file called sample_points.txt.
 For more examples on specified shapes of the regional masks, see MPAS-Limited-Area tool.
 
 # Setting up the masked region
-## Configuring points.txt (from MPAS-Limited-Area) <a name="Points">
+## Configuring points.txt<a name="Points">
 
 The following description for configuring points.txt is from MPAS-Limited-Area with a number of added features specific to this masking tool. A number of example points files from MPAS-Limited-Area are available in `docs/points-examples` and in sample_points.txt for the masking tool.
 
