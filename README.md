@@ -1,9 +1,10 @@
 # MPAS-Limited-Area-Masking (M. Wong, March 10, 2026)
 MPAS Limited-Area-Masking is a python tool that is based on the MPAS-Limited-Area tool 
 (for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
-Masked regions, like MPAS Limited-Area, can be specified in a number of different ways.
 
-## Running<a name="Running">
+Masked regions, like in MPAS Limited-Area, can be specified in a number of different ways.
+
+# Running
 `create_mask` can create regional masked subsets on global MPAS grid files or MPAS
 static files.
 
@@ -11,7 +12,7 @@ Run the `create_mask` command-line script:
 ```Bash
 $ # Running the script with no arguments will produce a usage output
 Usage: create_mask [-h] [-v VERBOSE] [-p] points [grid]
-
+```
 Where `points` is a points specification file, and `grid` is a global
 MPAS NetCDF grid file. You'll find example points file called sample_points.txt.
 For more examples on specified shapes of the regional masks, see MPAS-Limited-Area tool.
@@ -39,7 +40,10 @@ appropriate value:
                of the circle and ellipse. `Point` is not used with the channel
                method.
  4. `Radius: `- Depends on the specified region.
- 5. `Invert_mask: `- True/False. If mask is `inverted`, the specified limited-area region will have values of zero, and gradually increasing to `num_boundary_points` over the rest of the global domain.
+
+ In MPAS-Limited-Area-Masking, there are two added features that users can specify in the points.txt file:
+
+ 5. `Invert_mask: `- True/False. If mask is inverted (set to `True`), the specified limited-area region will have values of zero, and gradually increasing to `num_boundary_points` over the rest of the global domain. If `False`, the specified limited-area region will have values equal to `num_boundary_points` and decreasing linearly to zero away from the specified limited domain.
  6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (0, num_boundary_points)
 
 ## Polygon<a name="polygon">
@@ -143,10 +147,10 @@ interpolating the static fields on different regions.
 # Reporting Bugs<a name="bugs">
 
 If you encounter a bug and wish to report it, please do so on this Github
-repository's Issues page! Thank you!
+repository's Issues page.
 
 # Release Notes <a name="release">
 
 ## 0.0
 
-* Initial test release (3/10/2026)
+* Initial test release (3/10/2026, MW)
