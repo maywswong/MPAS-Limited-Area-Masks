@@ -9,11 +9,11 @@ static files. Masked regions, like in MPAS Limited-Area, can be specified in a n
 Run the `create_mask` command-line script:
 ```Bash
 $ # Running the script with no arguments will produce a usage output
-Usage: create_mask [-h] [-v VERBOSE] [-p] points [grid]
+Usage: create_mask [-h] [-v VERBOSE] [-p] points grid
 ```
 Where `points` is a points specification file, and `grid` is a global
-MPAS NetCDF grid file. You'll find example points file called sample_points.txt.
-For more examples on specified shapes of the regional masks, see MPAS-Limited-Area tool.
+MPAS NetCDF grid file. You'll find an example points file called sample_points.txt in this repository.
+For more examples on specified shapes of the regional masks, see description below.
 
 # Setting up the masked region
 ## Configuring points.txt<a name="Points">
