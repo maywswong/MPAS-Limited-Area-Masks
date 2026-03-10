@@ -1,0 +1,6 @@
+Name: inverted_conus_circle
+Type: circle
+Point: 30.5, -90. 
+Radius: 800000.0 # Meters
+Invert_mask: False 
+Num_boundary_points : 21
