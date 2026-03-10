@@ -2,12 +2,10 @@
 MPAS Limited-Area-Masking is a python tool that is based on the MPAS-Limited-Area tool 
 (for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
 
-Masked regions, like in MPAS Limited-Area, can be specified in a number of different ways.
+This tool `create_mask` creates regional masked subsets on global MPAS grid files or MPAS
+static files. Masked regions, like in MPAS Limited-Area, can be specified in a number of different ways.
 
 # Running
-`create_mask` can create regional masked subsets on global MPAS grid files or MPAS
-static files.
-
 Run the `create_mask` command-line script:
 ```Bash
 $ # Running the script with no arguments will produce a usage output
@@ -17,7 +15,7 @@ Where `points` is a points specification file, and `grid` is a global
 MPAS NetCDF grid file. You'll find example points file called sample_points.txt.
 For more examples on specified shapes of the regional masks, see MPAS-Limited-Area tool.
 
-
+# Setting up the masked region
 ## Points (pts) Syntax (from MPAS-Limited-Area) <a name="Points">
 
 A number of pts syntax files from MPAS-Limited-Area are available in `docs/points-examples`.
@@ -44,7 +42,7 @@ appropriate value:
  In MPAS-Limited-Area-Masking, there are two added features that users can specify in the points.txt file:
 
  5. `Invert_mask: `- True/False. If mask is inverted (set to `True`), the specified limited-area region will have values of zero, and gradually increasing to `num_boundary_points` over the rest of the global domain. If `False`, the specified limited-area region will have values equal to `num_boundary_points` and decreasing linearly to zero away from the specified limited domain.
- 6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (0, num_boundary_points)
+ 6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (`0, num_boundary_points`)
 
 ## Polygon<a name="polygon">
 
