@@ -16,9 +16,9 @@ MPAS NetCDF grid file. You'll find example points file called sample_points.txt.
 For more examples on specified shapes of the regional masks, see MPAS-Limited-Area tool.
 
 # Setting up the masked region
-## Points (pts) Syntax (from MPAS-Limited-Area) <a name="Points">
+## Configuring points.txt (from MPAS-Limited-Area) <a name="Points">
 
-A number of pts syntax files from MPAS-Limited-Area are available in `docs/points-examples`.
+The following description for configuring points.txt is from MPAS-Limited-Area with a number of added features specific to this masking tool. A number of example points files from MPAS-Limited-Area are available in `docs/points-examples` and in sample_points.txt for the masking tool.
 
 The points syntax is a simple file format that can be used to specify a region.
 There are a number of different methods for defining or generating a region.
