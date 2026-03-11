@@ -1,4 +1,7 @@
-# MPAS-Limited-Area-Masks (M. Wong, March 10, 2026)
+# MPAS-Limited-Area-Masks
+
+M. Wong, March 10, 2026
+
 MPAS Limited-Area-Masks is a python tool that is based on the MPAS-Limited-Area tool 
 (for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
 
