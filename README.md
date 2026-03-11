@@ -15,7 +15,7 @@ $ # Running the script with no arguments will produce a usage output
 Usage: create_mask [-h] [-v VERBOSE] [-p] points grid
 ```
 Where `points` is a points specification file, and `grid` is a global
-MPAS NetCDF grid file. You'll find an example points file called sample_points.txt in this repository.
+MPAS NetCDF grid or static file. You'll find an example points file called sample_points.txt in this repository.
 For more examples on how to specify shapes for the regional masks, see description below.
 
 ## Output
