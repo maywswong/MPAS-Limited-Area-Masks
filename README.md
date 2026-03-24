@@ -1,9 +1,11 @@
-# MPAS-Limited-Area-Masks (M. Wong, March 10, 2026)
-MPAS Limited-Area-Masks is a python tool that is based on the MPAS-Limited-Area tool 
-(for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
+# MPAS-Limited-Area-Masks
 
-This tool `create_mask` creates regional masked subsets on global MPAS grid files or MPAS
-static files. Masked regions, like in MPAS Limited-Area, can be specified in a number of ways.
+M. Wong, March 10, 2026
+
+MPAS Limited-Area-Masks is a python tool that creates regional masked subsets on global MPAS grid files or MPAS
+static files. This `create_mask` tool is based on the MPAS-Limited-Area tool 
+(for more information on the MPAS-Limited-Area python tool, see https://github.com/MPAS-Dev/MPAS-Limited-Area.git).
+Like regional domains created using MPAS-Limted-Area, boundaries of the masked regions can be specified in a number of ways.
 
 # Running
 
@@ -13,7 +15,7 @@ $ # Running the script with no arguments will produce a usage output
 Usage: create_mask [-h] [-v VERBOSE] [-p] points grid
 ```
 Where `points` is a points specification file, and `grid` is a global
-MPAS NetCDF grid file. You'll find an example points file called sample_points.txt in this repository.
+MPAS NetCDF grid or static file. You'll find an example points file called sample_points.txt in this repository.
 For more examples on how to specify shapes for the regional masks, see description below.
 
 ## Output
