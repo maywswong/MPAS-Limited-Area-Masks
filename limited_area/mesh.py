@@ -357,6 +357,7 @@ class MeshHandler:
                       bdyMaskCell,
                       bdyMaskEdge,
                       bdyMaskVertex,
+                      num_boundary_layers, 
                       inside,
                       unmarked,
                       format='NETCDF3_64BIT_OFFSET',
@@ -440,20 +441,17 @@ class MeshHandler:
                     region.mesh.createDimension(dim,
                                                 self.mesh.dimensions[dim].size)
 
-        # Make boundary Mask's between 0 and the number of specified relaxation
-        # layers
-        region.mesh.createVariable('nudgeMaskCell', 'i4', ('nCells',))
-        region.mesh.createVariable('nudgeMaskEdge', 'i4', ('nEdges',))
-        region.mesh.createVariable('nudgeMaskVertex', 'i4', ('nVertices')) 
+        # Make boundary Mask's between 0 and 1 
+        region.mesh.createVariable('nudgeMaskCell', 'f4', ('nCells',))
+        region.mesh.createVariable('nudgeMaskEdge', 'f4', ('nEdges',))
+        region.mesh.createVariable('nudgeMaskVertex', 'f4', ('nVertices')) 
 
 
-        #-----> MW: "0" should actually be unmarked
-        #region.mesh.variables['bdyMaskCell'][:] = bdyMaskCell[bdyMaskCell != 0] - 1 
-        #region.mesh.variables['bdyMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != 0] - 1
-        #region.mesh.variables['bdyMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != 0] - 1
-        region.mesh.variables['nudgeMaskCell'][:] = bdyMaskCell[bdyMaskCell != unmarked] - 1 
-        region.mesh.variables['nudgeMaskEdge'][:] = bdyMaskEdge[bdyMaskEdge != unmarked] - 1
-        region.mesh.variables['nudgeMaskVertex'][:] = bdyMaskVertex[bdyMaskVertex != unmarked] - 1
+        #-----> MW: weights are returned as a float between 0 and 1 
+        region.mesh.variables['nudgeMaskCell'][:] = (bdyMaskCell[bdyMaskCell != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+        region.mesh.variables['nudgeMaskEdge'][:] = (bdyMaskEdge[bdyMaskEdge != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+        region.mesh.variables['nudgeMaskVertex'][:] = (bdyMaskVertex[bdyMaskVertex != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+
 
         scan(bdyMaskCell)
         scan(bdyMaskEdge)

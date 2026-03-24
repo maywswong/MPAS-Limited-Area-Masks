@@ -186,6 +186,7 @@ class LimitedArea():
                                           bdyMaskCell,
                                           bdyMaskEdge,
                                           bdyMaskVertex,
+                                          self.num_boundary_layers,
                                           inside=self.INSIDE,
                                           unmarked=self.UNMARKED,
                                           format=self.cdf_format,
