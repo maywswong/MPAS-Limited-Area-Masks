@@ -1,6 +1,7 @@
 # MPAS-Limited-Area-Masks
 
 M. Wong, March 10, 2026
+Last updated: July 10, 2026
 
 MPAS Limited-Area-Masks is a python tool that creates regional masked subsets on global MPAS grid files or MPAS
 static files. This `create_mask` tool is based on the MPAS-Limited-Area tool 
@@ -23,9 +24,9 @@ Running the python tool generates a file called [Name].mask.nc (where `Name` is 
 
 ```Bash
 variables:
-	int nudgeMaskCell(nCells) ;
-	int nudgeMaskEdge(nEdges) ;
-	int nudgeMaskVertex(nVertices) ;
+	float nudgeMaskCell(nCells) ;
+	float nudgeMaskEdge(nEdges) ;
+	float nudgeMaskVertex(nVertices) ;
 ```
 
 # Setting up the masked region
@@ -55,7 +56,9 @@ appropriate value:
  In MPAS-Limited-Area-Masks, there are two added features that users can specify in the points.txt file:
 
  5. `Invert_mask: `- True/False. If mask is inverted (set to `True`), the specified limited-area region will have values of zero, and gradually increasing to `num_boundary_points` over the rest of the global domain. If `False`, the specified limited-area region will have values equal to `num_boundary_points` and decreasing linearly to zero away from the specified limited domain.
- 6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (`0, num_boundary_points`)
+ 6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (`0, 1`)
+ 7. `Boundary_type: `- weighting function along the boundary (options: `linear` or `tanh`)
+ 8. 'tanh_coeff: `- scaling factor if `Boundary_type : tanh` (default: 2.0)
 
 ## Polygon<a name="polygon">
 
