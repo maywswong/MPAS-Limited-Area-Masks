@@ -358,6 +358,8 @@ class MeshHandler:
                       bdyMaskEdge,
                       bdyMaskVertex,
                       num_boundary_layers, 
+                      bdy_func,
+                      bdy_tanh_coeff,
                       inside,
                       unmarked,
                       format='NETCDF3_64BIT_OFFSET',
@@ -448,9 +450,26 @@ class MeshHandler:
 
 
         #-----> MW: weights are returned as a float between 0 and 1 
-        region.mesh.variables['nudgeMaskCell'][:] = (bdyMaskCell[bdyMaskCell != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
-        region.mesh.variables['nudgeMaskEdge'][:] = (bdyMaskEdge[bdyMaskEdge != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
-        region.mesh.variables['nudgeMaskVertex'][:] = (bdyMaskVertex[bdyMaskVertex != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+
+        if ( bdy_func == 'linear'):
+           region.mesh.variables['nudgeMaskCell'][:] = (bdyMaskCell[bdyMaskCell != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+           region.mesh.variables['nudgeMaskEdge'][:] = (bdyMaskEdge[bdyMaskEdge != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+           region.mesh.variables['nudgeMaskVertex'][:] = (bdyMaskVertex[bdyMaskVertex != unmarked] - 1).astype(float)/float(num_boundary_layers-1)
+        elif ( bdy_func == 'tanh') :
+           a = float(num_boundary_layers) * 0.5
+           for layer in range(1,num_boundary_layers+1):
+               if ( layer == 1 ):
+                   region.mesh.variables['nudgeMaskCell'][bdyMaskCell==layer] = 0.0 
+                   region.mesh.variables['nudgeMaskEdge'][bdyMaskEdge==layer] = 0.0 
+                   region.mesh.variables['nudgeMaskVertex'][bdyMaskVertex==layer] = 0.0 
+               elif ( layer == num_boundary_layers ):
+                   region.mesh.variables['nudgeMaskCell'][bdyMaskCell==layer] = 1.0 
+                   region.mesh.variables['nudgeMaskEdge'][bdyMaskEdge==layer] = 1.0 
+                   region.mesh.variables['nudgeMaskVertex'][bdyMaskVertex==layer] = 1.0 
+               else:
+                   region.mesh.variables['nudgeMaskCell'][bdyMaskCell==layer] = 0.5 + 0.5 * np.tanh(((bdyMaskCell[bdyMaskCell==layer ] - 1).astype(float)-a) / bdy_tanh_coeff)
+                   region.mesh.variables['nudgeMaskEdge'][bdyMaskEdge==layer] = 0.5 + 0.5 * np.tanh(((bdyMaskEdge[bdyMaskEdge==layer ] - 1).astype(float)-a) / bdy_tanh_coeff)
+                   region.mesh.variables['nudgeMaskVertex'][bdyMaskVertex==layer] = 0.5 + 0.5 * np.tanh(((bdyMaskVertex[bdyMaskVertex==layer ] - 1).astype(float)-a) / bdy_tanh_coeff)
 
 
         scan(bdyMaskCell)

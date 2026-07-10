@@ -74,7 +74,7 @@ class LimitedArea():
         """ Generate the boundary region of the given region for the given mesh(es). """
 
         # Call the regionSpec to generate `name, in_point, boundaries`
-        num_boundary_points, invert_mask, name, inPoint, boundaries = self.regionSpec.gen_spec(self.region_file, self.plotting, **kwargs)
+        bdy_func, bdy_tanh_coeff, num_boundary_points, invert_mask, name, inPoint, boundaries = self.regionSpec.gen_spec(self.region_file, self.plotting, **kwargs)
 
         # MW: Overwrite num_boundary_layers
         self.num_boundary_layers = num_boundary_points 
@@ -136,6 +136,7 @@ class LimitedArea():
         # MW:  After labeling all the relaxation layers, renumber them to give a weight between 0 and num_boundary_layers 
         bdyMaskCell_cp = bdyMaskCell.copy()
 
+
         print("Inverting mask set to "+str(invert_mask))
         if ( invert_mask ):
             for layer in range(1,self.num_boundary_layers):
@@ -145,6 +146,17 @@ class LimitedArea():
             bdyMaskCell[bdyMaskCell_cp == 2] = self.num_boundary_layers # inside cells has weight = num_boundary_layers
             for layer in range(self.num_boundary_layers, 1, -1):
                 bdyMaskCell[bdyMaskCell_cp == layer] = self.num_boundary_layers - (layer - 2)
+
+        # Check values of the scaling factor if using tanh as weighting function
+        if ( bdy_func == 'tanh' ):
+           print("Hyperbolic-tangent weighting at the boundary region")
+           if ( bdy_tanh_coeff < 0.5 ):
+                print("bdy_tanh_coeff < 0.5: resetting to 2.0")
+                bdy_tanh_coeff = 2.0
+           elif ( bdy_tanh_coeff > 4.0 ):
+                print("bdy_tanh_coeff > 4.0: resetting to 2.0")
+                bdy_tanh_coeff = 2.0
+
 
         if self._DEBUG_ > 2:
             print("DEBUG: bdyMaskCells count:")
@@ -187,6 +199,8 @@ class LimitedArea():
                                           bdyMaskEdge,
                                           bdyMaskVertex,
                                           self.num_boundary_layers,
+                                          bdy_func,
+                                          bdy_tanh_coeff,
                                           inside=self.INSIDE,
                                           unmarked=self.UNMARKED,
                                           format=self.cdf_format,

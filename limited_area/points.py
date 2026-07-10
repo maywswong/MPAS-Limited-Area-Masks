@@ -125,6 +125,19 @@ def PointsParser(self, file, *args, **kwargs):
                 self.invert_mask = eval(rhs)
             elif lhs == 'Num_boundary_points':
                 self.num_boundary_points = eval(rhs)
+            elif lhs == 'Boundary_type':
+                if rhs == 'tanh' :
+                    self.bdy_func = rhs 
+                    self.bdy_tanh_coeff = 2.0 
+                elif rhs == 'linear':
+                    self.bdy_func = rhs 
+                    self.bdy_tanh_coeff = 0.0 
+                else :
+                    self.bdy_func = 'linear'
+                    print("WARNING: This is not a valid boundary type. Defaulting to linear.")
+                    self.bdy_tanh_coeff = 0.0 
+            elif lhs == 'tanh_coeff':
+                self.bdy_tanh_coeff = eval(rhs)
 
         elif line == 'keyword': # Then we have a keyword option
             pass
