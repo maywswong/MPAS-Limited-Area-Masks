@@ -58,7 +58,7 @@ appropriate value:
  5. `Invert_mask: `- True/False. If mask is inverted (set to `True`), the specified limited-area region will have values of zero, and gradually increasing to `num_boundary_points` over the rest of the global domain. If `False`, the specified limited-area region will have values equal to `num_boundary_points` and decreasing linearly to zero away from the specified limited domain.
  6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (`0, 1`)
  7. `Boundary_type: `- weighting function along the boundary (options: `linear` or `tanh`)
- 8. 'tanh_coeff: `- scaling factor if `Boundary_type : tanh` (default: 2.0)
+ 8. `tanh_coeff: `- scaling factor if `Boundary_type : tanh` (default: 2.0)
 
 ## Polygon<a name="polygon">
 
