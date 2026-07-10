@@ -53,7 +53,7 @@ appropriate value:
                method.
  4. `Radius: `- Depends on the specified region.
 
- In MPAS-Limited-Area-Masks, there are two added features that users can specify in the points.txt file:
+ In MPAS-Limited-Area-Masks, there are several added features that users can specify in the points.txt file:
 
  5. `Invert_mask: `- True/False. If mask is inverted (set to `True`), the specified limited-area region will have values of zero, and gradually increasing to `num_boundary_points` over the rest of the global domain. If `False`, the specified limited-area region will have values equal to `num_boundary_points` and decreasing linearly to zero away from the specified limited domain.
  6. `Num_boundary_points: `- Number of boundary points over which to apply tapering of the weights ranging between (`0, 1`)
